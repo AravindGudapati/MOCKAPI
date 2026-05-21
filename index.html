@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MockAPI CRUD Demo</title>
+</head>
+<body>
+
+<h2>MockAPI CRUD Operations</h2>
+
+<!-- Input Fields -->
+<input type="text" id="name" placeholder="Enter Name">
+<input type="text" id="role" placeholder="Enter Role">
+<input type="text" id="id" placeholder="Enter ID (for update)">
+
+<br><br>
+
+<!-- Buttons -->
+<button onclick="createUser()">POST (Add User)</button>
+<button onclick="getUsers()">GET (View Users)</button>
+<button onclick="updateUser()">PUT (Update User)</button>
+
+<h3>Response:</h3>
+<pre id="output"></pre>
+
+<script>
+
+const API_URL = "https://6a0d9d13769682b8ee768d49.mockapi.io/usersname";
+
+
+// ✅ Clear input fields
+function clearFields() {
+    document.getElementById("name").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("id").value = "";
+}
+
+
+// ✅ GET Users
+function getUsers() {
+    fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("output").innerText =
+            JSON.stringify(data, null, 2);
+        clearFields(); // clear after GET (optional)
+    });
+}
+
+
+// ✅ POST (Create User)
+function createUser() {
+    const name = document.getElementById("name").value;
+    const role = document.getElementById("role").value;
+
+    // ✅ Validation
+    if (!name || !role) {
+        alert("Please enter Name and Role");
+        return;
+    }
+
+    fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            role: role
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("✅ User Created!");
+        getUsers();    // refresh list
+        clearFields(); // clear inputs
+    });
+}
+
+
+// ✅ PUT (Update User)
+function updateUser() {
+    const id = document.getElementById("id").value;
+    const name = document.getElementById("name").value;
+    const role = document.getElementById("role").value;
+
+    // ✅ Validation
+    if (!id || !name || !role) {
+        alert("Please enter ID, Name and Role");
+        return;
+    }
+
+    fetch(API_URL + "/" + id, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name: name,
+            role: role
+        })
+    })
+    .then(() => {
+        alert("✅ User Updated!");
+        getUsers();    // refresh list
+        clearFields(); // clear inputs
+    });
+}
+
+</script>
+
+</body>
+</html>
